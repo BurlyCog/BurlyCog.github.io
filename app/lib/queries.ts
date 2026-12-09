@@ -1,49 +1,41 @@
-// app/lib/queries.ts
-import { supabase } from "./supabase";
+import { sections as contentSections } from "../../content/sections";
 import type { Card, Section } from "../types";
 
-export async function getSections() {
-  return await supabase
-    .from("sections")
-    .select("*")
-    .order("order_index")
-    .returns<Section[]>();
+/**
+ * Adapt the easy-to-edit nested content file to the flat shape used by the UI.
+ * IDs and ordering are generated from array position; do not maintain them by hand.
+ */
+const sections: Section[] = contentSections.map((section, sectionIndex) => ({
+  ...section,
+  id: section.slug,
+  order_index: sectionIndex + 1,
+}));
+
+const cards: Card[] = sections.flatMap((section) =>
+  section.cards.map((card, cardIndex) => ({
+    ...card,
+    id: `${section.slug}-${cardIndex + 1}`,
+    section_id: section.id,
+    order_index: cardIndex + 1,
+    image_url: card.image,
+    audio_url: card.audio,
+    audio_length: card.audioLength,
+  }))
+);
+
+export function getSections(): Section[] {
+  return sections;
 }
 
-export async function getCards() {
-  return await supabase
-    .from("cards")
-    .select("*")
-    .order("section_id")
-    .order("order_index")
-    .returns<Card[]>();
+export function getCards(): Card[] {
+  return cards;
 }
 
-export async function getSectionBySlug(slug: string) {
-  const { data, error } = await supabase
-    .from("sections")
-    .select("*")
-    .eq("slug", slug)
-    .single<Section>();
-
-  return { data, error };
+export function getSectionBySlug(slug: string): Section | null {
+  return sections.find((section) => section.slug === slug) ?? null;
 }
 
-export async function getCardsBySectionSlug(slug: string) {
-  const { data: section } = await supabase
-    .from("sections")
-    .select("*")
-    .eq("slug", slug)
-    .single();
-
-  if (!section) return [];
-
-  const { data } = await supabase
-    .from("cards")
-    .select("*")
-    .eq("section_id", section.id)
-    .order("order_index")
-    .returns<Card[]>();
-
-  return data ?? [];
+export function getCardsBySectionSlug(slug: string): Card[] {
+  const section = getSectionBySlug(slug);
+  return section ? cards.filter((card) => card.section_id === section.id) : [];
 }
