@@ -1,35 +1,17 @@
-export type Section = {
+import type { PortfolioCard, PortfolioSection } from "../content/sections";
+
+export type Section = PortfolioSection & {
   id: string;
-  name: string;
-  slug: string;
   order_index: number;
 };
 
-export type Link = {
-  label: string;
-  url: string;
-};
+export type Link = { label: string; url: string };
 
-export type Card = {
+export type Card = Omit<PortfolioCard, "image" | "audio" | "audioLength"> & {
   id: string;
   section_id: string;
-  type: "project" | "painting" | string | null;
-
   order_index: number;
-
-  title: string;
-  subtitle?: string | null;
-
-  description?: string | null;
-
-  points?: string[] | null;
-  tags?: string[] | null;
-
-  links?: Link[] | Link | null;
-
-  image_url?: string | null;
-
-  audio_url?: string | null;
-  audio_length?: string | null;
-  created_at?: string;
+  image_url?: string;
+  audio_url?: string;
+  audio_length?: string;
 };
