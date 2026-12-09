@@ -3,9 +3,6 @@ import SystemShell from "./components/SystemShell";
 import { getCards, getSections } from "./lib/queries";
 import "./globals.css";
 
-// Portfolio content is managed in Supabase and should be read again on every request.
-export const dynamic = "force-dynamic";
-
 const microgramma = localFont({
   src: "../media/fonts/microgramma-d-bold-extended.woff2",
   variable: "--font-ui",
@@ -34,20 +31,20 @@ const neueHaasBold = localFont({
   display: "swap",
 });
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { data: sections } = await getSections();
-  const { data: cards } = await getCards();
+  const sections = getSections();
+  const cards = getCards();
 
   return (
     <html lang="en">
       <body
         className={`${microgramma.variable} ${neueHaasMedium.variable} ${neueHaasRegular.variable} ${neueHaasBold.variable}`}
       >
-        <SystemShell sections={sections ?? []} cards={cards ?? []}>
+        <SystemShell sections={sections} cards={cards}>
           {children}
         </SystemShell>
       </body>
